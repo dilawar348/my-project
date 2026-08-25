@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday My Love 💝</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #ffc0cb 0%, #e0b0ff 50%, #add8e6 100%);
+            min-height: 100vh;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatParticle {
+            to {
+                transform: translateY(-100vh) translateX(var(--x-drift));
+                opacity: 0;
+            }
+        }
+
+        @keyframes letterPop {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.8);
+            }
+            50% {
+                transform: translateY(-10px) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #ff69b4, 0 0 20px #ff69b4;
+            }
+            to {
+                text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff69b4, 0 0 40px #ff69b4;
+            }
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 9999;
+            animation: fall linear forwards;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            animation: floatParticle linear forwards;
+        }
+
+        .letter {
+            display: inline-block;
+            animation: letterPop 0.5s ease-out forwards;
+        }
+
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #ffc0cb 0%, #e0b0ff 50%, #add8e6 100%);
+            animation: backgroundPulse 4s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        /* Card Styles */
+        .card-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            perspective: 1000px;
+        }
+
+        .card {
+            position: relative;
+            width: 320px;
+            height: 400px;
+            cursor: pointer;
+            transition: transform 1s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ff69b4, #9370db, #ff69b4);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #9370db, #ff69b4, #dc143c);
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-decoration {
+            position: absolute;
+            font-size: 60px;
+            opacity: 0.2;
+        }
+
+        .emoji-1 { top: 40px; left: 40px; animation: pulse 2s infinite; }
+        .emoji-2 { bottom: 40px; right: 40px; animation: pulse 2s infinite; animation-delay: 0.5s; }
+        .emoji-3 { top: 80px; right: 80px; animation: float 3s infinite; }
+        .emoji-4 { bottom: 80px; left: 80px; animation: float 3s infinite; animation-delay: 0.5s; }
+
+        .card-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 60px;
+            color: white;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card-subtitle {
+            font-size: 24px;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .click-hint {
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 15px 30px;
+            color: white;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Wishes Page */
+        .wishes-container {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wishes-container.active {
+            display: flex;
+        }
+
+        .wishes-card {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .wishes-card:hover {
+            transform: scale(1.02);
+        }
+
+        .wishes-image {
+            position: relative;
+            height: 320px;
+            overflow: hidden;
+        }
+
+        .wishes-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+        }
+
+        .image-content {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+        }
+
+        .emoji-large {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .wishes-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 48px;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .wishes-content {
+            padding: 50px;
+        }
+
+        .wishes-message {
+            font-size: 22px;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background: #9370db;
+            color: white;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #ff69b4, #9370db);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            width: 32px;
+            background: #ff69b4;
+        }
+
+        .page-info {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Code Page */
+        .code-container {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e, #4a0e4e, #d41872);
+            position: relative;
+        }
+
+        .code-container.active {
+            display: flex;
+        }
+
+        .code-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+
+        .code-symbol {
+            position: absolute;
+            color: #ff69b4;
+            font-family: monospace;
+            font-size: 14px;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .code-card {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(128, 128, 128, 0.5);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .code-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .code-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 40px;
+            color: #ff69b4;
+            margin-bottom: 15px;
+        }
+
+        .code-subtitle {
+            color: #ccc;
+        }
+
+        .code-editor {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 105, 180, 0.2);
+        }
+
+        .editor-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .editor-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .editor-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .editor-title {
+            margin-left: 20px;
+            color: #999;
+            font-family: monospace;
+        }
+
+        .code-line {
+            color: #ff69b4;
+            font-family: monospace;
+            font-size: 16px;
+            line-height: 1.8;
+            animation: fadeInUp 0.5s ease-out both;
+        }
+
+        .final-message {
+            text-align: center;
+        }
+
+        .heart-emoji {
+            font-size: 60px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .love-message {
+            font-size: 32px;
+            color: white;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .wishes-text {
+            color: #ccc;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        .btn-repeat {
+            background: linear-gradient(135deg, #ff69b4, #9370db);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .btn-repeat:hover {
+            transform: scale(1.05);
+        }
+
+        .signature {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            font-size: 12px;
+            color: rgba(0,0,0,0.3);
+            transition: opacity 0.3s;
+        }
+
+        .signature:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                width: 280px;
+                height: 360px;
+            }
+
+            .card-title {
+                font-size: 48px;
+            }
+
+            .wishes-content {
+                padding: 30px;
+            }
+
+            .wishes-message {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <div class="background"></div>
+
+        <!-- Birthday Card -->
+        <div id="cardContainer" class="card-container">
+            <div id="card" class="card">
+                <div class="card-face card-front">
+                    <div class="emoji-decoration emoji-1">🎂</div>
+                    <div class="emoji-decoration emoji-2">🎁</div>
+                    <div class="emoji-decoration emoji-3">🎈</div>
+                    <div class="emoji-decoration emoji-4">🎉</div>
+                    <h1 class="card-title glow">For You</h1>
+                    <p class="card-subtitle">My Love 💝</p>
+                    <div class="click-hint">Click to Open →</div>
+                </div>
+                <div class="card-face card-back">
+                    <div style="text-align: center; color: white;">
+                        <div style="font-size: 60px; margin-bottom: 20px; animation: float 2s infinite;">🎊</div>
+                        <p style="font-size: 24px; font-weight: bold;">Opening...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wishes Pages -->
+        <div id="wishesContainer" class="wishes-container">
+            <div>
+                <div class="wishes-card">
+                    <div class="wishes-image">
+                        <img id="wishesImage" src="" alt="Birthday">
+                        <div class="image-overlay"></div>
+                        <div class="image-content">
+                            <div id="wishesEmoji" class="emoji-large">🎂</div>
+                            <h1 id="wishesTitle" class="wishes-title glow"></h1>
+                        </div>
+                    </div>
+                    <div class="wishes-content">
+                        <div id="wishesMessage" class="wishes-message"></div>
+                        <div class="navigation">
+                            <button id="btnPrev" class="btn btn-prev">← Previous</button>
+                            <div id="dots" class="dots"></div>
+                            <button id="btnNext" class="btn btn-next" style="display: none;">Next →</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-info">
+                    <span id="pageInfo">Page 1 of 5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Code Page -->
+        <div id="codeContainer" class="code-container">
+            <div class="code-bg" id="codeBg"></div>
+            <div class="code-card">
+                <div class="code-header">
+                    <h2 class="code-title">A Special Code For You</h2>
+                    <p class="code-subtitle">Written with love 💕</p>
+                </div>
+                <div class="code-editor">
+                    <div class="editor-header">
+                        <div class="editor-dots">
+                            <div class="editor-dot dot-red"></div>
+                            <div class="editor-dot dot-yellow"></div>
+                            <div class="editor-dot dot-green"></div>
+                        </div>
+                        <span class="editor-title">birthday-wish.ts</span>
+                    </div>
+                    <div id="codeLines"></div>
+                </div>
+                <div class="final-message">
+                    <div class="heart-emoji">❤️</div>
+                    <p class="love-message glow">I Love You! 💕</p>
+                    <p class="wishes-text">May all your wishes come true this year! 🌟</p>
+                    <button id="btnRepeat" class="btn-repeat">Read Again 🔄</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="confettiContainer"></div>
+        <div id="heartsContainer"></div>
+        <div class="signature">Made with ❤️ and Code</div>
+    </div>
+
+    <script>
+        // Data
+        const pages = [
+            {
+                title: "Happy Birthday! 🎉",
+                message: "Aaj ka din is liye sabse khaas hai kyunki is din duniya ke sabse pyare insaan ki pehchaan hui... mera dil, meri jaan, meri tum 💝",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:rgb(255,182,193);stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:rgb(255,105,180);stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23grad1)' /%3E%3Ctext x='50%25' y='50%25' font-size='120' text-anchor='middle' dominant-baseline='middle'%3E🎂%3C/text%3E%3C/svg%3E",
+                emoji: "🎂"
+            },
+            {
+                title: "You're My Everything 💕",
+                message: "Just like how every great code needs perfect logic, my life needs you to make sense. You debug my errors and compile my happiness.",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:rgb(255,182,193);stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:rgb(219,112,147);stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23grad2)' /%3E%3Ctext x='50%25' y='50%25' font-size='120' text-anchor='middle' dominant-baseline='middle'%3E🌹%3C/text%3E%3C/svg%3E",
+                emoji: "🌹"
+            },
+            {
+                title: "My Beautiful Exception 💝",
+                message: "In the infinite loop of life, you're my break statement. You're the only exception I want to catch and hold forever.",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Cdefs%3E%3ClinearGradient id='grad3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:rgb(255,192,203);stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:rgb(221,160,221);stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23grad3)' /%3E%3Ctext x='50%25' y='50%25' font-size='120' text-anchor='middle' dominant-baseline='middle'%3E💖%3C/text%3E%3C/svg%3E",
+                emoji: "💖"
+            },
+            {
+                title: "Forever and Always 💑",
+                message: "If love was code, you'd be my main function. You're the algorithm to my happiness, the variable I never want to reassign.",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Cdefs%3E%3ClinearGradient id='grad4' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:rgb(255,182,193);stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:rgb(255,105,180);stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23grad4)' /%3E%3Ctext x='50%25' y='50%25' font-size='120' text-anchor='middle' dominant-baseline='middle'%3E♾️%3C/text%3E%3C/svg%3E",
+                emoji: "♾️"
+            },
+            {
+      title: "My Special Message 💌",
+      message: "On your special day, I commit to loving you more with each passing day. You're not just my wife, you're my best friend, my inspiration, and my forever.",
+                image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Cdefs%3E%3ClinearGradient id='grad5' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:rgb(255,192,203);stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:rgb(255,182,193);stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23grad5)' /%3E%3Ctext x='50%25' y='50%25' font-size='120' text-anchor='middle' dominant-baseline='middle'%3E💝%3C/text%3E%3C/svg%3E",
+                emoji: "💝"
+            }
+        ];
+
+        const codeLines = [
+            "// You came into my life and changed everything",
+            "const myLove = new Promise((resolve) => {",
+            "  resolve('Forever Yours ❤️');",
+            "});",
+            "",
+            "// Happy Birthday My Love! 🎉"
+        ];
+
+        // State
+        let currentPage = 0;
+        let showButton = false;
+
+        // Elements
+        const card = document.getElementById('card');
+        const cardContainer = document.getElementById('cardContainer');
+        const wishesContainer = document.getElementById('wishesContainer');
+        const codeContainer = document.getElementById('codeContainer');
+        const confettiContainer = document.getElementById('confettiContainer');
+        const heartsContainer = document.getElementById('heartsContainer');
+
+        // Card Click
+        card.addEventListener('click', () => {
+            card.classList.add('flipped');
+            createConfetti();
+            setTimeout(() => {
+                cardContainer.style.display = 'none';
+                wishesContainer.classList.add('active');
+                updateWishesPage();
+                startHearts();
+            }, 1000);
+        });
+
+        // Confetti
+        function createConfetti() {
+            const colors = ['#ff69b4', '#ffc0cb', '#ff1493', '#ffb6c1', '#ff6b9d', '#ffd700', '#ff8c00', '#ff6347'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (3 + Math.random() * 3) + 's';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confettiContainer.appendChild(confetti);
+            }
+            setTimeout(() => {
+                confettiContainer.innerHTML = '';
+            }, 8000);
+        }
+
+        // Floating Hearts
+        function startHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'particle';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.bottom = '-50px';
+                const size = 20 + Math.random() * 30;
+                heart.style.fontSize = size + 'px';
+                heart.textContent = '❤️';
+                const duration = 3 + Math.random() * 3;
+                heart.style.animationDuration = duration + 's';
+                heart.style.setProperty('--x-drift', (Math.random() - 0.5) * 100 + 'px');
+                heartsContainer.appendChild(heart);
+                setTimeout(() => heart.remove(), (duration + 1) * 1000);
+            }, 300);
+        }
+
+        // Update Wishes Page
+        function updateWishesPage() {
+            const page = pages[currentPage];
+            document.getElementById('wishesImage').src = page.image;
+            document.getElementById('wishesEmoji').textContent = page.emoji;
+            document.getElementById('wishesMessage').textContent = page.message;
+            document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${pages.length}`;
+
+            // Animated title
+            const titleEl = document.getElementById('wishesTitle');
+            titleEl.innerHTML = '';
+            page.title.split('').forEach((char, i) => {
+                const span = document.createElement('span');
+                span.className = 'letter';
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                span.style.animationDelay = (i * 0.05) + 's';
+                titleEl.appendChild(span);
+            });
+
+            // Update dots
+            const dotsEl = document.getElementById('dots');
+            dotsEl.innerHTML = '';
+            pages.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === currentPage ? ' active' : '');
+                dotsEl.appendChild(dot);
+            });
+
+            // Update buttons
+            document.getElementById('btnPrev').disabled = currentPage === 0;
+
+            showButton = false;
+            document.getElementById('btnNext').style.display = 'none';
+            setTimeout(() => {
+                showButton = true;
+                document.getElementById('btnNext').style.display = 'block';
+            }, 4000);
+        }
+
+        // Navigation
+        document.getElementById('btnPrev').addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                updateWishesPage();
+            }
+        });
+
+        document.getElementById('btnNext').addEventListener('click', () => {
+            if (currentPage < pages.length - 1) {
+                currentPage++;
+                updateWishesPage();
+            } else {
+                wishesContainer.classList.remove('active');
+                codeContainer.classList.add('active');
+                showCodePage();
+            }
+        });
+
+        // Code Page
+        function showCodePage() {
+            // Background symbols
+            const codeBg = document.getElementById('codeBg');
+            for (let i = 0; i < 20; i++) {
+                const symbol = document.createElement('div');
+                symbol.className = 'code-symbol';
+                symbol.textContent = '</>';
+                symbol.style.left = Math.random() * 100 + '%';
+                symbol.style.top = Math.random() * 100 + '%';
+                symbol.style.animationDelay = Math.random() * 2 + 's';
+                symbol.style.animationDuration = (3 + Math.random() * 3) + 's';
+                codeBg.appendChild(symbol);
+            }
+
+            // Code lines
+            const codeLinesEl = document.getElementById('codeLines');
+            codeLines.forEach((line, i) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.style.animationDelay = (i * 0.2) + 's';
+                div.innerHTML = line || '<br>';
+                codeLinesEl.appendChild(div);
+            });
+        }
+
+        // Repeat
+        document.getElementById('btnRepeat').addEventListener('click', () => {
+            currentPage = 0;
+            codeContainer.classList.remove('active');
+            wishesContainer.classList.add('active');
+            document.getElementById('codeLines').innerHTML = '';
+            document.getElementById('codeBg').innerHTML = '';
+            updateWishesPage();
+        });
+    </script>
+</body>
+</html>
